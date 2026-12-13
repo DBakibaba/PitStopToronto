@@ -252,6 +252,57 @@ namespace PitStop.API.Tests
 
             Assert.Empty(result);
         }
+
+        //-----------Parse Daily Hours------------
+        [Fact]
+        public void ParseDailyHours_ValidTimeRange_ReturnsHoursForEveryDay()
+        {
+            string hours = "10:00 a.m. to 6:00 p.m.";
+
+            var result=parser.ParseDailyHours(hours);
+
+            Assert.Equal(7, result.Count);
+            Assert.All(result, item =>
+            {
+                Assert.Equal(new TimeOnly(10, 0), item.OpenTime);
+                Assert.Equal(new TimeOnly(18, 0), item.CloseTime);
+                Assert.False(item.IsClosed);
+            });
+        }
+
+        [Fact]
+        public void ParseDailyHours_EmptyText_ReturnsEmptyList()
+        {
+            string hours = "";
+
+            var result = parser.ParseDailyHours(hours);
+
+            Assert.Empty(result);
+        }
+
+        [Fact]
+        public void ParseDailyHours_DashInsteadOfTo_ReturnsEmptyList()
+        {
+            string hours = "10:00 a.m. - 6:00 p.m.";
+
+            var result= parser.ParseDailyHours(hours);
+
+            Assert.Empty(result);
+        }
+
+        [Theory]
+        [InlineData("invalid to 6:00 p.m.")]
+        [InlineData("10:00 a.m. to invalid")]
+        [InlineData("invalid to invalid")]
+        public void ParseDailyHours_InvalidOpeningHoursOrClosingHours_ReturnsEmptyList(string hours)
+        {
+             
+            var result = parser.ParseDailyHours(hours);
+
+            Assert.Empty(result);
+            
+        }
+
     }
 
     public class DistanceCalculatorTests
