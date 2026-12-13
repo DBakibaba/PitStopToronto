@@ -262,6 +262,16 @@ namespace PitStop.API.Tests
 
             Assert.Equal(5, result.Count);
         }
+        [Fact]
+        public void ParseOsmHours_PublicHolidayOff_ReturnsHoursForWeekdays()
+        {
+            string hours = "Mo-Su 08:00-20:00; PH off";
+
+            var result = parser.ParseOsmHours(hours);
+
+            Assert.Equal(7, result.Count);
+        }
+
         //-----------Parse Daily Hours------------
         [Fact]
         public void ParseDailyHours_ValidTimeRange_ReturnsHoursForEveryDay()
