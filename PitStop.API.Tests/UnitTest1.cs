@@ -253,6 +253,15 @@ namespace PitStop.API.Tests
             Assert.Empty(result);
         }
 
+        [Fact]
+        public void ParseOsmHours_TrailingSemicolon_ReturnsHoursForWeekdays()
+        {
+            string hours= "Mo-Fr 08:00-20:00;";
+            
+            var result = parser.ParseOsmHours(hours);
+
+            Assert.Equal(5, result.Count);
+        }
         //-----------Parse Daily Hours------------
         [Fact]
         public void ParseDailyHours_ValidTimeRange_ReturnsHoursForEveryDay()

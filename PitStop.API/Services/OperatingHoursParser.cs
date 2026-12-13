@@ -168,6 +168,10 @@ namespace PitStop.API.Services
             foreach (var group in groups)
             {   // ["08:00-23:00"] and ["Mo-We", "08:00-23:00"]
                 string dayHours = group.Trim();
+                if (string.IsNullOrWhiteSpace(dayHours))
+                {
+                    continue;
+                }
                 var parts = dayHours.Split(' ');
                 string dayRange;
                 string timeRange;
