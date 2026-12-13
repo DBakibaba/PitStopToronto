@@ -335,7 +335,18 @@ namespace PitStop.API.Tests
             Assert.Empty(result);
             
         }
+        //--------------Parse(library hours)------------
+        [Fact]
+        public void Parse_DayMarkedClosed_ReturnsClosedDay()
+        {
+            string hours = "Mon Closed";
 
+            var result = parser.Parse(hours);
+
+            Assert.Equal(1, result.Count);
+            Assert.Equal(DayOfWeek.Monday, result[0].DayOfWeek);
+            Assert.True(result[0].IsClosed);
+        }
     }
 
     public class DistanceCalculatorTests
