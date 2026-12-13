@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PitStop.API.Models;
 using System.Diagnostics.Eventing.Reader;
+using System.Text.RegularExpressions;
 
 namespace PitStop.API.Services
 {
@@ -163,8 +164,9 @@ namespace PitStop.API.Services
                 }
                 return operatingHours;
             }
-
-            var groups = hours.Split(';');
+            //replace a comma with ; onnly if there is a digit before it and a letter after it
+            var normalizedHours = Regex.Replace(hours, @"(?<=\d),\s*(?=[A-Za-z])", ";");
+            var groups = normalizedHours.Split(';');
             foreach (var group in groups)
             {   // ["08:00-23:00"] and ["Mo-We", "08:00-23:00"]
                 string dayHours = group.Trim();

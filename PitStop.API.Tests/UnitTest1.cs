@@ -272,6 +272,20 @@ namespace PitStop.API.Tests
             Assert.Equal(7, result.Count);
         }
 
+        [Fact]
+        public void ParseOsmHours_CommaBetweenGroups_ReturnsCorrectHours()
+        {
+             
+            string hours = "Mo-Sa 08:00-21:00, Su 09:00-18:00";
+
+            var result = parser.ParseOsmHours(hours);
+
+            Assert.Equal(7, result.Count);
+            var sunday = result.First(item => item.DayOfWeek == DayOfWeek.Sunday);
+            Assert.Equal(new TimeOnly(9, 0), sunday.OpenTime);
+
+        }
+
         //-----------Parse Daily Hours------------
         [Fact]
         public void ParseDailyHours_ValidTimeRange_ReturnsHoursForEveryDay()
