@@ -1,5 +1,7 @@
 ﻿# PitStop
 
+[![Backend CI](https://github.com/DBakibaba/PitStopToronto/actions/workflows/backend-ci.yml/badge.svg?branch=main)](https://github.com/DBakibaba/PitStopToronto/actions/workflows/backend-ci.yml)
+
 **Find the nearest open washroom in Toronto, fast.**
 
 I drive rideshare in Toronto. Finding a washroom between trips is a real daily problem. Most map apps show places, but not whether the washroom is open right now or how far away it is. So I built PitStop: one button, the nearest washrooms, their hours, and directions.
@@ -26,7 +28,7 @@ I drive rideshare in Toronto. Finding a washroom between trips is a real daily p
 | Map tiles | Stadia Maps (OpenStreetMap data)                                                                         |
 | Testing   | xUnit                                                                                                    |
 | Hosting   | Azure App Service (API), Azure Database for PostgreSQL Flexible Server, Azure Static Web Apps (frontend) |
-| CI/CD     | GitHub Actions (frontend deploys on every push to `main`)                                                |
+| CI/CD     | GitHub Actions (backend tests and frontend deploy on every push to `main`)                                           |
 
 ## Architecture
 
