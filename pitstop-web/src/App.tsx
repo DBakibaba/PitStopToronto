@@ -6,6 +6,10 @@ import { useState, useEffect } from "react";
 import exifr from "exifr";
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+
+// Used by the demo button, so people outside Toronto can still try the app.
+const DOWNTOWN_TORONTO = { latitude: 43.6532, longitude: -79.3832 };
+
 type WaitingToilet = {
   id: number;
   latitude: number;
@@ -19,6 +23,7 @@ function App() {
   const [longitude, setLongitude] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [hasSearched, setHasSearch] = useState<boolean>(false);
+  const [isDemo, setIsDemo] = useState<boolean>(false);
   const [activeView, setActiveView] = useState<"list" | "map">("list");
   const [selectedType, setSelectedType] = useState<number | null>(null);
   const [keyInput, setKeyInput] = useState("");
@@ -192,7 +197,8 @@ function App() {
   }
 
   useEffect(() => {
-    if (!hasSearched) {
+    // In demo mode, real GPS updates would replace the downtown location.
+    if (!hasSearched || isDemo) {
       return;
     }
     const watchId = navigator.geolocation.watchPosition(
@@ -211,7 +217,7 @@ function App() {
     return () => {
       navigator.geolocation.clearWatch(watchId);
     };
-  }, [hasSearched]);
+  }, [hasSearched, isDemo]);
 
   useEffect(() => {
     if (showAdminBox && adminKey) {
@@ -267,12 +273,32 @@ function App() {
       return;
     }
 
+    searchFromMyLocation();
+  }
+
+  async function searchFromDowntown() {
+    setIsDemo(true);
+    setLatitude(DOWNTOWN_TORONTO.latitude);
+    setLongitude(DOWNTOWN_TORONTO.longitude);
+
+    await fetchWashrooms(
+      DOWNTOWN_TORONTO.latitude,
+      DOWNTOWN_TORONTO.longitude,
+      selectedType,
+    );
+  }
+
+  function searchFromMyLocation() {
+    setIsLoading(true);
+    setErrorMessage("");
+
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         const lat = position.coords.latitude;
         const long = position.coords.longitude;
         console.log("Browser location: ", lat, long);
 
+        setIsDemo(false);
         setLatitude(lat);
         setLongitude(long);
 
@@ -281,7 +307,9 @@ function App() {
       (error) => {
         console.log(error);
         setErrorMessage(
-          "Location permission is required to find nearby washrooms.",
+          hasSearched
+            ? "We couldn't get your location. Still showing downtown Toronto."
+            : "We couldn't get your location. Allow location access, or try it from downtown Toronto.",
         );
         setIsLoading(false);
       },
@@ -464,10 +492,31 @@ function App() {
             )}
             {searchButtonText}
           </button>
+
+          <button
+            className="demo-button"
+            onClick={searchFromDowntown}
+            disabled={isLoading}
+          >
+            Not in Toronto? Try it from downtown
+          </button>
         </div>
       )}
 
-      {errorMessage && <p>{errorMessage}</p>}
+      {hasSearched && isDemo && (
+        <div className="demo-notice">
+          <span>Showing results for downtown Toronto.</span>
+          <button
+            className="demo-button"
+            onClick={searchFromMyLocation}
+            disabled={isLoading}
+          >
+            Use my location
+          </button>
+        </div>
+      )}
+
+      {errorMessage && <p role="alert">{errorMessage}</p>}
 
       {hasSearched && !isLoading && washrooms.length === 0 && (
         <p>No washrooms found within 3 km.</p>

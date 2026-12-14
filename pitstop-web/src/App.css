@@ -577,3 +577,44 @@
 .reject-button {
     background-color: #b91c1c;
 }
+
+.demo-button {
+  display: block;
+  min-height: 44px;
+  margin: 0 auto 16px;
+  padding: 8px 12px;
+  background: transparent;
+  color: #7db7ff;
+  border: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.demo-button:hover {
+  color: #b5d6ff;
+}
+
+.demo-button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+.demo-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.demo-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 8px;
+  max-width: 600px;
+  margin: 12px auto;
+}
+
+.demo-notice .demo-button {
+  margin: 0;
+}
