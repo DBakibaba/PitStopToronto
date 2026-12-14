@@ -680,6 +680,7 @@ namespace PitStop.API.Services
                     existingLocation.Latitude = latitude.Value;
                     existingLocation.Longitude = longitude.Value;
                     existingLocation.Type = LocationType.GasStation;
+                    existingLocation.Hours = station.Tags.OpeningHours;
                     existingLocation.IsActive = true;
                     dbContext.OperatingHours.RemoveRange(existingLocation.OperatingHours);
                     existingLocation.OperatingHours = operatingHoursParser.ParseOsmHours(station.Tags.OpeningHours);
