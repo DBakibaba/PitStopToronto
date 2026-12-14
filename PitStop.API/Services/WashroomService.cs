@@ -20,7 +20,6 @@ public class WashroomService(PitStopDbContext dbContext)
     {
         TimeZoneInfo torontoTimeZone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
         DateTime torontoNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, torontoTimeZone);
-        DayOfWeek today = torontoNow.DayOfWeek;
         const double boundingBoxRadiusKm = 3.1;
         double latitudeOffset = boundingBoxRadiusKm / 111.0;
         double minLatitude = latitude - latitudeOffset;
@@ -48,7 +47,7 @@ public class WashroomService(PitStopDbContext dbContext)
         Console.WriteLine(
             $"GetNearByAsync database query: {stopwatch.ElapsedMilliseconds} ms");
 
-        var availableWashrooms = activeWashrooms.Where(washroom => IsAvailableNow(washroom));
+        var availableWashrooms = activeWashrooms.Where(washroom => OpeningHoursChecker.IsOpen(washroom, torontoNow));
         if (type.HasValue)
         {
             availableWashrooms = availableWashrooms.Where(washroom => washroom.Type == type.Value);
@@ -71,9 +70,7 @@ public class WashroomService(PitStopDbContext dbContext)
                 washroom.Longitude,
                 distance,
                 washroom.Type.ToString(),
-                BuildHoursText(washroom,today)
-                
-                
+                OpeningHoursChecker.GetHoursText(washroom, torontoNow)
             );
         });
 
@@ -84,80 +81,6 @@ public class WashroomService(PitStopDbContext dbContext)
         return nearbyWashrooms;
 
     }
-    private bool IsAvailableNow(Washroom washroom)
-    {
-        if (washroom.Status == FacilityStatus.Closed)
-        {
-            return false;
-        }
-
-        if (washroom.OperatingHours.Count == 0)
-        {
-            return true;
-        }
-        TimeZoneInfo torontoTimeZone = TimeZoneInfo.FindSystemTimeZoneById("America/Toronto");
-
-        DateTime torontoNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, torontoTimeZone);
-
-
-        DayOfWeek today = torontoNow.DayOfWeek;
-        var todayOperatingHour = washroom.OperatingHours.FirstOrDefault(operatingHour => operatingHour.DayOfWeek == today);
-
-        if(todayOperatingHour == null )
-        {
-            return true;
-        }
-        if (todayOperatingHour.IsClosed == true)
-        {
-            return false;
-        }
-
-            TimeOnly currentTime = TimeOnly.FromDateTime(torontoNow);
-
-        if (todayOperatingHour.CloseTime > todayOperatingHour.OpenTime)
-        {
-            if (currentTime >= todayOperatingHour.OpenTime && currentTime < todayOperatingHour.CloseTime)
-            {
-                return true;
-            }
-        }
-        else
-        {
-            if (currentTime >= todayOperatingHour.OpenTime || currentTime < todayOperatingHour.CloseTime)
-            {
-                return true;
-            }
-        }
-
-        return false; 
-    }
-
-    private static string BuildHoursText(Washroom washroom,DayOfWeek today)
-    {
-        const string unknown = "Hours unknown. Check before travelling.";
-        if (washroom.OperatingHours.Count ==0)
-        {
-            return unknown;
-        }
-
-        var todayHour = washroom.OperatingHours.FirstOrDefault(h => h.DayOfWeek == today);
-
-        if(todayHour==null || !todayHour.CloseTime.HasValue)
-        {
-            return unknown;
-        }
-
-        TimeOnly close = todayHour.CloseTime.Value;
-
-        if (todayHour.OpenTime == TimeOnly.MinValue &&
-         (close >= new TimeOnly(23, 59) || close == TimeOnly.MinValue))
-        {
-            return "Open 24 hours";
-        }   
-
-        return $"Open until {close.ToString("h:mm tt")}";
-    }
-
 
     public async Task<int> AddPortableToiletAsync(double latitude,double longitude)
     {
