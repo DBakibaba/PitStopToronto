@@ -106,7 +106,6 @@ dotnet test
 
 - **Seasonal closures:** the City dataset has a daily `status` field (open, closed, service alert). PitStop does not use it yet, so some park washrooms may show as open in winter.
 - **Manual imports:** data only updates when I run the import. Next step: a scheduled daily import.
-- **Duplicate import code:** the OpenStreetMap import methods repeat similar logic. I plan to merge them when I add more stores.
 - **Categories:** filter by type (coffee, grocery, retail), with the filter applied in the backend before taking the nearest 10.
 - **Local development:** add a `.env.development` so `npm run dev` calls the local API instead of production.
 
