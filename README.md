@@ -14,6 +14,8 @@ I drive rideshare in Toronto. Finding a washroom between trips is a real daily p
 
 - Finds the 10 nearest washrooms within 3 km of your location
 - Shows distance and today's hours ("Open until 10:00 PM", "Open 24 hours", or "Hours unknown")
+- Filter by category: coffee, grocery, gas stations or retail
+- Demo mode: try it from downtown Toronto without sharing your location
 - One tap "Get Directions" opens Google Maps
 - Map with pins, shown after searching so the list comes first
 - Mobile-first design with large tap targets, built for use in a car
@@ -58,7 +60,7 @@ City of Toronto Open Data + OpenStreetMap (Overpass)
 ## Interesting problems I solved
 
 **1. Stores that close at midnight were hidden all day.**
-My "is it open" check assumed closing time is always later than opening time. A store open 5:00 AM to 12:00 AM broke that rule. I found it with breakpoints, then handled overnight hours as a separate case (OR instead of AND).
+My "is it open" check assumed closing time is always later than opening time. A store open 5:00 AM to 12:00 AM broke that rule. I found it with breakpoints, then handled overnight hours as a separate case. My first fix only looked at today's row, so at 1 AM Saturday a place open Friday 10 PM to 2 AM still showed as closed. Now the check also looks at whether yesterday's overnight hours are still running, with xUnit tests for both sides of midnight.
 
 **2. The hours parser failed on 45% of real data.**
 I added tracepoints to log every parse result and grouped the output with PowerShell to find the most common failure patterns. Then I fixed them one by one (day ranges like `Mo-Fr`, comma lists, `24:00`, times with no days). Success went from 55% to 97%, and I added xUnit tests for each pattern.
@@ -84,7 +86,7 @@ dotnet run
 
 The API needs a `FrontendOrigin` setting (the frontend URL, for CORS). It fails at startup if it is missing.
 
-To load data in Development, call the import endpoints (for example `POST /washrooms/import-osm-all`).
+To load data in Development, call the import endpoints (for example `POST /washrooms/import-toronto` or `POST /washrooms/import-osm-tim-hortons`).
 
 ### Frontend
 
@@ -94,7 +96,7 @@ npm install
 npm run dev
 ```
 
-Set `VITE_API_BASE_URL` to your API address.
+`npm run dev` calls the local API at `http://localhost:5042` (set in `.env.development`). Change `VITE_API_BASE_URL` there if your API uses another address.
 
 ### Tests
 
@@ -104,10 +106,9 @@ dotnet test
 
 ## Known issues and next steps
 
-- **Seasonal closures:** the City dataset has a daily `status` field (open, closed, service alert). PitStop does not use it yet, so some park washrooms may show as open in winter.
+- **Seasonal closures:** washrooms the City marks as closed are hidden, but the status is only as fresh as the last import. Service alerts are stored but not shown to the user yet.
 - **Manual imports:** data only updates when I run the import. Next step: a scheduled daily import.
-- **Categories:** filter by type (coffee, grocery, retail), with the filter applied in the backend before taking the nearest 10.
-- **Local development:** add a `.env.development` so `npm run dev` calls the local API instead of production.
+- **Split or overriding hours:** when a day has two sets of hours (for example `Mo-Su 08:00-20:00; Su 10:00-18:00`), only the first is used.
 
 ## Attribution
 
