@@ -286,6 +286,29 @@ namespace PitStop.API.Tests
 
         }
 
+        [Fact]
+        public void ParseOsmHours_RangeThatWrapsPastSaturday_SkipsOnlyFriday()
+        {
+            // Bug this protects: "Sa-Th" used to fail because only a few ranges were known.
+            var result = parser.ParseOsmHours("Sa-Th 08:00-23:00");
+
+            Assert.Equal(6, result.Count);
+            Assert.DoesNotContain(result, row => row.DayOfWeek == DayOfWeek.Friday);
+        }
+
+        [Fact]
+        public void ParseOsmHours_OvernightHours_KeepsClosingTimeAfterMidnight()
+        {
+            // The parser must not reject or swap a closing time that is earlier than the opening time.
+            // OpeningHoursChecker uses this to know the place closes the next day.
+            var result = parser.ParseOsmHours("Fr 22:00-02:00");
+
+            var friday = Assert.Single(result);
+            Assert.Equal(DayOfWeek.Friday, friday.DayOfWeek);
+            Assert.Equal(new TimeOnly(22, 0), friday.OpenTime);
+            Assert.Equal(new TimeOnly(2, 0), friday.CloseTime);
+        }
+
         //-----------Parse Daily Hours------------
         [Fact]
         public void ParseDailyHours_ValidTimeRange_ReturnsHoursForEveryDay()
@@ -346,6 +369,24 @@ namespace PitStop.API.Tests
             Assert.Equal(1, result.Count);
             Assert.Equal(DayOfWeek.Monday, result[0].DayOfWeek);
             Assert.True(result[0].IsClosed);
+        }
+
+        [Fact]
+        public void Parse_OpenDayAndClosedDay_ReturnsBothRows()
+        {
+            string hours = "Mon 9:00 AM - 8:30 PM; Sun Closed";
+
+            var result = parser.Parse(hours);
+
+            Assert.Equal(2, result.Count);
+
+            var monday = result.Single(row => row.DayOfWeek == DayOfWeek.Monday);
+            Assert.Equal(new TimeOnly(9, 0), monday.OpenTime);
+            Assert.Equal(new TimeOnly(20, 30), monday.CloseTime);
+            Assert.False(monday.IsClosed);
+
+            var sunday = result.Single(row => row.DayOfWeek == DayOfWeek.Sunday);
+            Assert.True(sunday.IsClosed);
         }
     }
 
