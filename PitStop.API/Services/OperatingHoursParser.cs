@@ -1,6 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using PitStop.API.Models;
-using System.Diagnostics.Eventing.Reader;
+﻿using PitStop.API.Models;
 using System.Text.RegularExpressions;
 
 namespace PitStop.API.Services
